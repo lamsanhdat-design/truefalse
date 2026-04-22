@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luyện Tập Đúng / Sai</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0c07;
+    --parchment: #f5e6c8;
+    --gold: #c9a84c;
+    --gold-light: #e8c96e;
+    --red: #9b2335;
+    --green: #2a6b3c;
+    --ink: #1a1208;
+    --muted: #7a6a4f;
+    --card-bg: #1c1608;
+    --border: #3a2e1a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--parchment);
+    font-family: 'Crimson Text', Georgia, serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.06) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(155,35,53,0.06) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-tag {
+    font-family: 'Crimson Text', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    opacity: 0.8;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 900;
+    color: var(--gold-light);
+    line-height: 1.1;
+    text-shadow: 0 0 40px rgba(201,168,76,0.3);
+  }
+
+  h1 span {
+    color: var(--parchment);
+    opacity: 0.5;
+    font-weight: 700;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 0.4rem;
+    font-style: italic;
+  }
+
+  /* Score bar */
+  .scorebar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.6rem 1.2rem;
+    margin-bottom: 1.8rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+  }
+
+  .scorebar-item { text-align: center; }
+  .scorebar-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold-light);
+    display: block;
+  }
+  .scorebar-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  .progress-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 1.8rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.5s ease;
+    border-radius: 2px;
+  }
+
+  /* Question card */
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.8rem;
+    margin-bottom: 1.5rem;
+    animation: slideIn 0.35s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .q-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    background: rgba(201,168,76,0.1);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 3px;
+    padding: 0.15rem 0.55rem;
+    white-space: nowrap;
+  }
+
+  .q-progress-text {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .passage {
+    background: rgba(245,230,200,0.04);
+    border-left: 3px solid var(--gold);
+    padding: 1rem 1.2rem;
+    margin-bottom: 1.4rem;
+    font-style: italic;
+    font-size: 0.97rem;
+    color: rgba(245,230,200,0.8);
+    line-height: 1.7;
+    border-radius: 0 4px 4px 0;
+    max-height: 180px;
+    overflow-y: auto;
+  }
+
+  .passage::-webkit-scrollbar { width: 4px; }
+  .passage::-webkit-scrollbar-track { background: transparent; }
+  .passage::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .statement-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 0.8rem;
+  }
+
+  .statement-text {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: var(--parchment);
+    margin-bottom: 1.4rem;
+    padding: 0.8rem 1rem;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8rem;
+  }
+
+  .btn-choice {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    padding: 0.9rem;
+    border: 2px solid;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    letter-spacing: 0.05em;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn-dung {
+    background: rgba(42,107,60,0.12);
+    border-color: var(--green);
+    color: #5cb87a;
+  }
+  .btn-sai {
+    background: rgba(155,35,53,0.12);
+    border-color: var(--red);
+    color: #e05c72;
+  }
+
+  .btn-choice:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+  }
+  .btn-dung:hover { background: rgba(42,107,60,0.25); }
+  .btn-sai:hover  { background: rgba(155,35,53,0.25); }
+
+  .btn-choice:disabled { cursor: not-allowed; transform: none; }
+
+  .btn-choice.correct {
+    background: rgba(42,107,60,0.4);
+    border-color: #5cb87a;
+    color: #8ee8a8;
+    box-shadow: 0 0 15px rgba(42,107,60,0.3);
+  }
+  .btn-choice.wrong {
+    background: rgba(155,35,53,0.4);
+    border-color: #e05c72;
+    color: #f5a0ae;
+    box-shadow: 0 0 15px rgba(155,35,53,0.3);
+  }
+  .btn-choice.reveal-correct {
+    background: rgba(42,107,60,0.25);
+    border-color: #5cb87a;
+    color: #8ee8a8;
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 1rem;
+    padding: 0.8rem 1rem;
+    border-radius: 4px;
+    font-size: 0.93rem;
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  .feedback.show { display: flex; }
+  .feedback.correct-fb {
+    background: rgba(42,107,60,0.2);
+    border: 1px solid rgba(92,184,122,0.3);
+    color: #8ee8a8;
+  }
+  .feedback.wrong-fb {
+    background: rgba(155,35,53,0.2);
+    border: 1px solid rgba(224,92,114,0.3);
+    color: #f5a0ae;
+  }
+  .feedback-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+  /* Navigation */
+  .nav-row {
+    display: flex;
+    gap: 0.8rem;
+    margin-top: 1rem;
+    justify-content: flex-end;
+  }
+
+  .btn-nav {
+    font-family: 'Crimson Text', serif;
+    font-size: 0.95rem;
+    padding: 0.5rem 1.3rem;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.04em;
+  }
+  .btn-nav:hover { border-color: var(--gold); color: var(--gold-light); background: rgba(201,168,76,0.08); }
+  .btn-nav.primary { border-color: var(--gold); color: var(--gold-light); background: rgba(201,168,76,0.1); }
+  .btn-nav.primary:hover { background: rgba(201,168,76,0.2); }
+
+  /* Statement navigator dots */
+  .stmt-nav {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    align-items: center;
+  }
+  .stmt-dot {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    background: transparent;
+    cursor: pointer;
+    font-size: 0.7rem;
+    font-family: 'Playfair Display', serif;
+    color: var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .stmt-dot:hover { border-color: var(--gold); color: var(--gold); }
+  .stmt-dot.active { border-color: var(--gold-light); color: var(--gold-light); background: rgba(201,168,76,0.12); }
+  .stmt-dot.answered-correct { border-color: var(--green); background: rgba(42,107,60,0.2); color: #5cb87a; }
+  .stmt-dot.answered-wrong   { border-color: var(--red);   background: rgba(155,35,53,0.2); color: #e05c72; }
+
+  /* Results screen */
+  #results-screen { display: none; text-align: center; }
+  .results-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .results-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--red), var(--gold), var(--green));
+  }
+
+  .score-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 4rem;
+    font-weight: 900;
+    color: var(--gold-light);
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(201,168,76,0.4);
+  }
+  .score-denom { font-size: 1.5rem; opacity: 0.5; }
+  .score-label { color: var(--muted); font-size: 1rem; margin-top: 0.3rem; font-style: italic; }
+  .grade-text { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--gold); margin: 1rem 0 0.3rem; }
+  .grade-sub { color: var(--muted); font-size: 0.9rem; font-style: italic; }
+
+  .results-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    margin: 1.5rem 0;
+    text-align: center;
+  }
+  .breakdown-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 0.8rem 0.5rem;
+  }
+  .breakdown-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    display: block;
+  }
+  .breakdown-label { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .btn-restart {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.9rem 2.5rem;
+    border: 2px solid var(--gold);
+    border-radius: 5px;
+    background: rgba(201,168,76,0.12);
+    color: var(--gold-light);
+    cursor: pointer;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .btn-restart:hover { background: rgba(201,168,76,0.25); transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,0.4); }
+
+  /* Review table */
+  .review-section { margin-top: 1.5rem; text-align: left; }
+  .review-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--gold);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(58,46,26,0.5);
+    font-size: 0.88rem;
+  }
+  .review-q { font-weight: 600; color: var(--gold); white-space: nowrap; min-width: 55px; }
+  .review-stmt { color: rgba(245,230,200,0.7); flex: 1; }
+  .review-icon { flex-shrink: 0; }
+
+  @media (max-width: 480px) {
+    .btn-row { grid-template-columns: 1fr 1fr; }
+    .results-breakdown { grid-template-columns: repeat(3, 1fr); }
+    .score-big { font-size: 3rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="header-tag">Lịch Sử Việt Nam · Ôn Tập</div>
+    <h1>Đúng <span>/</span> Sai</h1>
+    <div class="subtitle">Đọc đoạn tư liệu và đánh giá từng nhận định</div>
+  </header>
+
+  <div id="quiz-screen">
+    <div class="scorebar">
+      <div class="scorebar-item">
+        <span class="scorebar-val" id="sc-correct">0</span>
+        <span class="scorebar-label">Đúng</span>
+      </div>
+      <div class="scorebar-item">
+        <span class="scorebar-val" id="sc-wrong">0</span>
+        <span class="scorebar-label">Sai</span>
+      </div>
+      <div class="scorebar-item">
+        <span class="scorebar-val" id="sc-remain">56</span>
+        <span class="scorebar-label">Còn lại</span>
+      </div>
+      <div class="scorebar-item">
+        <span class="scorebar-val" id="sc-pct">0%</span>
+        <span class="scorebar-label">Độ chính xác</span>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+
+    <div class="question-card" id="question-card">
+      <div class="q-header">
+        <span class="q-num" id="q-num">Câu 1</span>
+        <span class="q-progress-text" id="q-progress">Nhận định 1/4</span>
+      </div>
+
+      <div class="passage" id="passage-text"></div>
+
+      <div class="stmt-nav" id="stmt-nav"></div>
+
+      <div class="statement-label">Nhận định</div>
+      <div class="statement-text" id="stmt-text"></div>
+
+      <div class="btn-row">
+        <button class="btn-choice btn-dung" id="btn-dung" onclick="answer(true)">✓ ĐÚNG</button>
+        <button class="btn-choice btn-sai"  id="btn-sai"  onclick="answer(false)">✗ SAI</button>
+      </div>
+
+      <div class="feedback" id="feedback">
+        <span class="feedback-icon" id="feedback-icon"></span>
+        <span id="feedback-text"></span>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-nav" onclick="prevItem()">← Trước</button>
+        <button class="btn-nav primary" id="btn-next" onclick="nextItem()">Tiếp theo →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-screen">
+    <div class="results-card">
+      <div class="score-big" id="res-score">0<span class="score-denom">/56</span></div>
+      <div class="score-label">câu trả lời đúng</div>
+      <div class="grade-text" id="res-grade"></div>
+      <div class="grade-sub" id="res-sub"></div>
+      <div class="results-breakdown">
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:#5cb87a" id="res-correct">0</span>
+          <span class="breakdown-label">Đúng</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:#e05c72" id="res-wrong">0</span>
+          <span class="breakdown-label">Sai</span>
+        </div>
+        <div class="breakdown-item">
+          <span class="breakdown-val" style="color:var(--gold)" id="res-pct">0%</span>
+          <span class="breakdown-label">Tỉ lệ đúng</span>
+        </div>
+      </div>
+      <button class="btn-restart" onclick="restart()">↺ Làm lại từ đầu</button>
+
+      <div class="review-section">
+        <div class="review-title">Chi tiết kết quả</div>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Câu 1",
+    passage: `"Nay quan gia còn trẻ thơ mà thiên tai xảy ra luôn, trẫm (tức Lê Nhân Tông) rất lo sợ. Mối hại ngày nay có thể là do gây bè cánh, tiến cử không công bằng, có thể vì cậy thế công thần nơi tiệm để cho vợ con chạy chọt nhờ vả nơi quyền thế, có thể do để bọn gia nô làm hại dân lành, hay thậm thụt ở các nhà quyền thế để xin khỏi tội..."`,
+    stmts: [
+      { label:"a", text:"Đoạn trích phản ánh mối lo ngại của vua Lê Nhân Tông về thực trạng kinh tế, chính trị của quốc gia lúc bấy giờ.", answer:false },
+      { label:"b", text:"Theo vua Lê Nhân Tông, một trong những nguyên nhân khiến triều đình có nhiều biến động là do tình trạng phe cánh, bè phái trong nội bộ hệ thống quan lại.", answer:true },
+      { label:"c", text:"Dưới thời vua Lê Nhân Tông, thiên tai xảy ra liên tiếp là do triều đình không quan tâm đến sản xuất nông nghiệp và đời sống nhân dân.", answer:false },
+      { label:"d", text:"Một bộ phận công thần dưới thời vua Lê Nhân Tông có nhiều biểu hiện của sự lộng quyền.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 2",
+    passage: `"Năm 1471, nhằm tăng cường sự kiểm soát chỉ đạo của vua đối với các triều thần, tăng cường tính hiệu lực và hiệu quả của bộ máy quan lại, Lê Thánh Tông đã bãi bỏ một số chức quan đại thần có công nhưng không có học thức, thay vào đó bằng các văn quan được tuyển chọn qua thi cử nhằm hạn chế chia bè, kéo cánh trong triều đình, hạn chế sự thao túng quyền lực của các công thần. Việc ông trực tiếp quản lí các bộ đã hạn chế sự cồng kềnh, quan liêu của bộ máy hành chính." (Phan Huy Lê, Lịch sử Việt Nam, tập 2)`,
+    stmts: [
+      { label:"a", text:"Đoạn trích cung cấp thông tin về một số biện pháp cải cách của vua Lê Thánh Tông trên lĩnh vực chính trị, quân sự.", answer:false },
+      { label:"b", text:"Một số quan lại đương chức nhưng không có học thức đã bị Lê Thánh Tông bãi bỏ, thay thế vào đó là những người được tuyển chọn qua hình thức khoa cử.", answer:true },
+      { label:"c", text:"Năm 1471, vua Lê Thánh Tông đã thực hiện một số biện pháp thể hiện sự trọng dụng đặc biệt đối với bộ phận công thần trong triều.", answer:false },
+      { label:"d", text:"Những cải cách của Lê Thánh Tông năm 1471 đã khiến quyền lực được tập trung cao độ vào trong tay nhà vua.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 3",
+    passage: `"Năm 1477, Lê Thánh Tông ban hành chế độ quân điền, chia ruộng đất công làng xã cho người dân, từ quan tam phẩm trở xuống đến binh lính, dân đinh, cư dân trong thôn xã theo tỉ lệ. Chính sách quân điền phủ định quyền chi phối ruộng đất công của làng xã theo tục lệ, buộc làng xã phải tuân thủ những nguyên tắc quy định về phân chia và hưởng thụ bộ phận ruộng đất công theo quy định của nhà nước. Trên nguyên tắc, ruộng đất công làng xã không được đem mua bán, chuyển nhượng, quyền đó thuộc về vua..."`,
+    stmts: [
+      { label:"a", text:"Đoạn trích cung cấp thông tin về một số biện pháp cải cách của vua Lê Thánh Tông trên lĩnh vực kinh tế.", answer:true },
+      { label:"b", text:"Chế độ quân điền mà vua Lê Thánh Tông ban hành có điểm tích cực là đảm bảo cho người dân có ruộng đất để cày cấy, canh tác.", answer:true },
+      { label:"c", text:"Với chính sách quân điền, nhà nước Lê sơ trở thành thế lực địa chủ tối cao, làng xã biến thành đơn vị thay mặt nhà nước quản lý ruộng đất.", answer:false },
+      { label:"d", text:"Trong bối cảnh lịch sử lúc bấy giờ, chính sách quân điền gây ra nhiều hệ quả tiêu cực hơn là tích cực.", answer:false },
+    ]
+  },
+  {
+    q: "Câu 4",
+    passage: `"Ở trong, quân vệ đông đúc thì năm phủ chia nhau nắm giữ, việc công bề bộn thì sáu bộ bàn nhau mà làm. Cấm binh coi giữ ba ty để làm vuốt nanh, tim óc. Sáu khoa để xét bác trăm ty, sáu tự để thừa hành mọi việc.... Bên ngoài thì mười ba thừa ty cùng tổng binh coi giữ địa phương.... Tất cả đều liên quan với nhau, ràng buộc lẫn nhau..." (Lời dụ của Lê Thánh Tông)`,
+    stmts: [
+      { label:"a", text:"Lời dụ trên thể hiện nội dung cải cách của vua Lê Thánh Tông trên lĩnh vực chính trị, cụ thể là tổ chức bộ máy chính quyền.", answer:true },
+      { label:"b", text:"Các cơ quan trung ương được nhắc đến trong lời dụ gồm: sáu bộ, sáu khoa, sáu tự, thừa ty.", answer:false },
+      { label:"c", text:"Tổng binh là một trong những chức vụ quan lại được nhắc đến trong lời dụ của vua Lê Thánh Tông.", answer:true },
+      { label:"d", text:"Theo lời dụ của Lê Thánh Tông, tất cả các cơ quan, chức quan cần làm việc một cách minh bạch, dân chủ, độc lập, tránh ràng buộc nhau.", answer:false },
+    ]
+  },
+  {
+    q: "Câu 5",
+    passage: `Điều 322: "Con gái hứa gả chồng mà chưa thành hôn nếu người con trai bị ác tật hay phạm tội hoặc phá tán gia sản thì cho phép người con gái kêu quan trả lại đồ lễ..."
+Điều 596: "Phá trộm đê làm thiệt hại nhà cửa, lúa má của dân thì xử tội đồ hay tội lưu và bắt đền thiệt hại." (Quốc triều hình luật)`,
+    stmts: [
+      { label:"a", text:"Quốc triều hình luật là bộ luật tiêu biểu của quốc gia Đại Việt được ban hành dưới triều vua Lê Thánh Tông.", answer:true },
+      { label:"b", text:"Điều 322 của bộ Quốc triều hình luật là một điều luật tiến bộ, đã bảo vệ quyền lợi của người phụ nữ trong xã hội.", answer:true },
+      { label:"c", text:"Điều 596 của bộ Quốc triều hình luật là một trong những điều luật quy định hình thức xử phạt của phạm nhân vi phạm trên lĩnh vực chính trị.", answer:false },
+      { label:"d", text:"Với điều 596, ta có thể thấy rằng, bộ Quốc triều hình luật hướng tới bảo vệ những quyền lợi chân chính của nhân dân, nhất là nông dân.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 6",
+    passage: `Trong công cuộc cải cách bộ máy chính quyền, vua Lê Thánh Tông đã bãi bỏ nhiều cơ quan, chức quan có nhiều quyền lực. Vị trí và vai trò của các chức quan đại thần suy giảm so với trước. Mọi công việc trong triều đình tập trung về Lục bộ. Bộ trở thành sáu cơ quan chức năng cao cấp chủ chốt trong bộ máy triều đình, do nhà vua trực tiếp điều hành, chịu trách nhiệm trước nhà vua. Lục bộ cũng đồng thời chịu sự giám sát của Lục khoa tương ứng.`,
+    stmts: [
+      { label:"a", text:"Đoạn tư liệu cung cấp thông tin về cải cách của vua Lê Thánh Tông trên các lĩnh vực hành chính, quân đội, luật pháp.", answer:false },
+      { label:"b", text:"Với cải cách của Lê Thánh Tông, nhà vua trực tiếp nắm quyền điều hành mọi việc, thông qua đầu mối lớn là Lục bộ, không thông qua bộ phận trung gian.", answer:true },
+      { label:"c", text:"Lê Thánh Tông thành lập Lục khoa kiểm tra, giám sát các công việc của Lục bộ, nhằm ngăn ngừa sự lạm quyền của Lục bộ.", answer:true },
+      { label:"d", text:"Cải cách của vua Lê Thánh Tông khiến nhiều chức quan đại thần bị suy giảm quyền hành.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 7",
+    passage: `"Quân Mông cổ dựa vào sức ngựa có thể tiến ào ạt nhanh chóng. Sự vận động thần tốc thường uy hiếp được tinh thần của đối phương và chiếm được thế chủ động trong chiến tranh. Nhưng chiến trường Đại Việt không phải như những thảo nguyên miền Bắc. Đất nước Việt Nam với những sông ngòi chia cắt làm cho kỵ binh giặc khó phát huy được sở trường của mình. Quân Trần thường chặn đánh bọn chúng trên các khúc sông..." (Hà Văn Tấn, Phạm Thị Tâm)`,
+    stmts: [
+      { label:"a", text:"Sức mạnh của quân Mông cổ là lực lượng kị binh và khi tác chiến ở vùng đồng bằng.", answer:true },
+      { label:"b", text:"Trong ba lần xâm lược Đại Việt, quân Mông - Nguyên đều gặp bất lợi về địa hình.", answer:true },
+      { label:"c", text:"Từ thực tiễn quân dân nhà Trần ba lần đánh thắng quân xâm lược Mông - Nguyên, phải biết kết hợp các yếu tố thiên thời, địa lợi và nhân hòa trong xây dựng và bảo vệ Tổ quốc.", answer:false },
+      { label:"d", text:"Yếu tố quyết định để quân dân nhà Trần giành thắng lợi trong ba lần kháng chiến chống quân xâm lược Mông - Nguyên thế kỉ XIII là tận dụng tốt điều kiện địa hình hiểm trở.", answer:false },
+    ]
+  },
+  {
+    q: "Câu 8",
+    passage: `"[Rạng sáng ngày 19-1-1785, quân Tây Sơn do Nguyễn Huệ chỉ huy nhử quân Xiêm vào đoạn từ Rạch Gầm đến Xoài Mút (trên sông Tiền, thuộc tỉnh Tiền Giang ngày nay) để tiêu diệt]. Chỉ trong vòng hai tiếng đồng hồ, toàn bộ gần 5 vạn quân Xiêm bị nghĩa quân Tây Sơn quét sạch... Chúng kinh sợ pháo thuyền cho là 'Sợ Tây Sơn như là sợ cọp' và tôn Nguyễn Huệ là 'tướng nhà Trời'..." (Đỗ Bang)`,
+    stmts: [
+      { label:"a", text:"Chiến thắng Rạch Gầm - Xoài Mút của quân Tây Sơn là một trận đại thuỷ chiến.", answer:true },
+      { label:"b", text:"Nguyễn Huệ đã tận dụng địa hình để xây dựng trận địa mai phục tiêu diệt quân Xiêm.", answer:true },
+      { label:"c", text:"Sau thất bại ở trận Rạch Gầm - Xoài Mút, quân Xiêm tuy đã khuất phục quân Tây Sơn, nhưng vẫn câu kết với quân Thanh để xâm lược Đại Việt.", answer:false },
+      { label:"d", text:"Sở dĩ quân Xiêm kéo vào xâm lược Đại Việt là do có sự dẫn đường của Nguyễn Ánh và sự cầu viện của vua Lê Chiêu Thống.", answer:false },
+    ]
+  },
+  {
+    q: "Câu 9",
+    passage: `"Cuộc khởi nghĩa Tây Sơn là cuộc nông dân khởi nghĩa duy nhất trong thời phong kiến Việt Nam đã đánh bại kẻ thù trong và ngoài nước (...). Phong trào đã lật đổ nền thống trị của các tập đoàn phong kiến phản động, kết thúc tình trạng phân chia đất nước kéo dài trên hai thế kỉ, đánh tan quân xâm lược Xiêm và Thanh, đặt cơ sở cho công cuộc khôi phục quốc gia thống nhất sau này." (Phan Huy Lê)`,
+    stmts: [
+      { label:"a", text:"Đoạn trích phản ánh đóng góp của phong trào Tây Sơn đối với lịch sử dân tộc thế kỉ XVIII.", answer:true },
+      { label:"b", text:"Khởi nghĩa Tây Sơn là cuộc khởi nghĩa nông dân duy nhất trong lịch sử phong kiến Việt Nam.", answer:false },
+      { label:"c", text:"Một trong những công lao to lớn của phong trào Tây Sơn là lật đổ các tập đoàn phong kiến phản động, thống nhất hoàn toàn quốc gia.", answer:false },
+      { label:"d", text:"Khởi nghĩa Tây Sơn đã đánh tan quân xâm lược đến từ phương Tây, bảo vệ vững chắc độc lập dân tộc.", answer:false },
+    ]
+  },
+  {
+    q: "Câu 10",
+    passage: `"Một bản hiệp ước chuẩn bị sẵn gồm 27 điều khoản được trao cho triều đình Huế và chỉ được trả lời 'thuận' hay 'không thuận' trong vòng 24 giờ đồng hồ. Không còn cách nào khác, ngày 25-8-1883, đại diện triều đình Huế đành kí nhận hiệp ước (thường gọi là Hiệp ước Hác-măng)." (Nguyễn Phan Quang)`,
+    stmts: [
+      { label:"a", text:"Theo đoạn tư liệu, đây là cuộc kháng chiến không thành công trong lịch sử Việt Nam.", answer:false },
+      { label:"b", text:"Đối tượng của cuộc kháng chiến là liên quân Pháp - Tây Ban Nha, diễn ra vào cuối thế kỉ XIX.", answer:false },
+      { label:"c", text:"Tinh thần chống Pháp của triều đình Huế đã làm chậm quá trình Pháp bình định Việt Nam.", answer:false },
+      { label:"d", text:"Thực dân Pháp đã kết thúc quá trình xâm lược Việt Nam về quân sự sau hơn 1/4 thế kỉ.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 11",
+    passage: `"Tiền giấy chẳng qua chỉ là mảnh giấy vuông, phí tổn chỉ đáng năm ba đồng tiền, mà đem đổi lấy vật đáng 5 - 6 trăm đồng của người ta... Quý Ly không xem xét kĩ đến cái gốc lợi hại, chỉ ham chuộng cái danh sáng chế, để cho tiền của hàng hoá thường vẫn lưu thông tức là sinh ra ứ đọng, khiến dân nghe thấy đã sợ..." (Phan Huy Chú)`,
+    stmts: [
+      { label:"a", text:"Tiền giấy 'Thông bảo hội sao' mà Hồ Quý Ly ban hành dễ bị làm giả và khó cất giữ.", answer:true },
+      { label:"b", text:"Việc sử dụng tiền giấy thay tiền đồng không ảnh hưởng đến sự phát triển kinh tế hàng hóa lúc bấy giờ.", answer:false },
+      { label:"c", text:"Đoạn trích phê phán việc thay tiền đồng bằng tiền giấy của Hồ Quý Ly.", answer:true },
+      { label:"d", text:"Một trong những nhược điểm của việc sử dụng tiền giấy lúc bấy giờ là dễ bị làm giả.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 12",
+    passage: `"Về văn hoá, tư tưởng, cải cách của Hồ Quý Ly thể hiện tinh thần phát huy văn hoá dân tộc, đề cao chữ Quốc ngữ (chữ Nôm), đồng thời bài bác tư tưởng các thánh hiền Trung Quốc mà gần như toàn thế giới nho sĩ bấy giờ vẫn coi là bất khả xâm phạm. Về giáo dục, nội dung cải cách thể hiện tinh thần yêu nước, tính đại chúng và gắn bó với cuộc sống." (Phan Đăng Thanh - Trương Thị Hoà)`,
+    stmts: [
+      { label:"a", text:"Đoạn trích đề cập đến cải cách của Hồ Quý Ly trên tất cả mọi lĩnh vực.", answer:false },
+      { label:"b", text:"Cải cách về văn hóa, tư tưởng của Hồ Quý Ly thể hiện nhiều điểm tích cực, tiến bộ.", answer:true },
+      { label:"c", text:"Về chữ viết, Hồ Quý Ly đề cao và khuyến khích sử dụng chữ Hán, đồng thời vẫn cho phép người dân được sử dụng chữ Nôm trong sáng tác thơ văn.", answer:false },
+      { label:"d", text:"Một trong những ưu điểm trong cải cách của Hồ Quý Ly là nội dung giáo dục thể hiện tinh thần yêu nước, mang tính quần chúng sâu sắc.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 13",
+    passage: `"Năm 1397, tháng 6, xuống chiếu hạn chế danh điền (ruộng tư). Đại vương và trưởng công chúa thì số ruộng không hạn chế, đến thứ dân thì số ruộng là 10 mẫu. Người nào có nhiều nếu có tội, thì cho tùy ý được lấy ruộng để chuộc tội... Số ruộng thừa phải hiến cho nhà nước." (Đại Việt sử kí toàn thư)`,
+    stmts: [
+      { label:"a", text:"Chính sách hạn điền của Hồ Quý Ly đã hạn chế sự phát triển của chế độ tư hữu ruộng đất.", answer:true },
+      { label:"b", text:"Chính sách hạn điền được áp dụng với tất cả mọi đối tượng trong xã hội, kể cả Đại vương.", answer:false },
+      { label:"c", text:"Chính sách hạn điền chắc chắn sẽ vấp phải sự chống cự của quý tộc Trần và một bộ phận nông dân có ruộng tư.", answer:false },
+      { label:"d", text:"Với chính sách hạn điền, tùy theo chức vụ và cấp bậc, số lượng ruộng đất sở hữu của tư nhân sẽ ít dần đi.", answer:true },
+    ]
+  },
+  {
+    q: "Câu 14",
+    passage: `Năm 1402, "Định lại các lệ thuế và tô ruộng. Triều trước mỗi mẫu thu 3 thăng thóc, nay thu 5 thăng. Bãi dâu triều trước thu mỗi mẫu 9 quan hoặc 7 quan tiền, nay thu hạng thượng đẳng mỗi mẫu 5 quan tiền giấy... Đinh nam không có ruộng và trẻ mồ côi, đàn bà góa, thì dẫu có ruộng cũng thôi không thu." (Đại Việt sử kí toàn thư)`,
+    stmts: [
+      { label:"a", text:"Trong cải cách của mình, Hồ Quý Ly đã cho điều chỉnh thuế khóa, tăng thuế ruộng, hạ thuế bãi dâu.", answer:true },
+      { label:"b", text:"Nội dung cải cách trên đã hạn chế đáng kể sở hữu ruộng đất quy mô lớn của tư nhân.", answer:false },
+      { label:"c", text:"Thể lệ thu thuế trong cải cách của Hồ Quý Ly được chia theo các hạng đất chứ không cào bằng như trước.", answer:true },
+      { label:"d", text:"Chính sách thu thuế của Hồ Quý Ly thể hiện sự nhân đạo và tiến bộ với một số đối tượng đặc biệt khó khăn trong xã hội.", answer:true },
+    ]
+  },
+];
+
+// State
+let currentQ = 0;
+let currentStmt = 0;
+let userAnswers = {}; // key: "q-s" => true/false
+let totalCorrect = 0;
+let totalWrong = 0;
+const TOTAL = 56;
+
+function getKey(q, s) { return `${q}-${s}`; }
+
+function render() {
+  const q = questions[currentQ];
+  const stmt = q.stmts[currentStmt];
+
+  document.getElementById('q-num').textContent = q.q;
+  document.getElementById('q-progress').textContent = `Nhận định ${currentStmt+1}/${q.stmts.length}`;
+  document.getElementById('passage-text').textContent = q.passage;
+  document.getElementById('stmt-text').innerHTML = `<strong>${stmt.label})</strong> ${stmt.text}`;
+
+  // Stmt nav dots
+  const nav = document.getElementById('stmt-nav');
+  nav.innerHTML = '';
+  q.stmts.forEach((s, i) => {
+    const dot = document.createElement('button');
+    dot.className = 'stmt-dot';
+    dot.textContent = s.label;
+    const key = getKey(currentQ, i);
+    if (key in userAnswers) {
+      dot.classList.add(userAnswers[key] === s.answer ? 'answered-correct' : 'answered-wrong');
+    }
+    if (i === currentStmt) dot.classList.add('active');
+    dot.onclick = () => { currentStmt = i; render(); };
+    nav.appendChild(dot);
+  });
+
+  // Buttons
+  const key = getKey(currentQ, currentStmt);
+  const answered = key in userAnswers;
+  const btnD = document.getElementById('btn-dung');
+  const btnS = document.getElementById('btn-sai');
+
+  btnD.disabled = answered;
+  btnS.disabled = answered;
+  btnD.className = 'btn-choice btn-dung';
+  btnS.className = 'btn-choice btn-sai';
+
+  const feedback = document.getElementById('feedback');
+  feedback.className = 'feedback';
+
+  if (answered) {
+    const userAns = userAnswers[key];
+    const correct = stmt.answer;
+    const isCorrect = userAns === correct;
+
+    if (userAns === true) { btnD.classList.add(isCorrect ? 'correct' : 'wrong'); }
+    else { btnS.classList.add(isCorrect ? 'correct' : 'wrong'); }
+    if (!isCorrect) {
+      if (correct === true) btnD.classList.add('reveal-correct');
+      else btnS.classList.add('reveal-correct');
+    }
+
+    feedback.classList.add('show', isCorrect ? 'correct-fb' : 'wrong-fb');
+    document.getElementById('feedback-icon').textContent = isCorrect ? '✓' : '✗';
+    document.getElementById('feedback-text').textContent = isCorrect
+      ? 'Chính xác! Đây là nhận định ' + (stmt.answer ? 'ĐÚNG' : 'SAI') + '.'
+      : 'Chưa đúng. Nhận định này thực ra là ' + (stmt.answer ? 'ĐÚNG' : 'SAI') + '.';
+  }
+
+  // Next button
+  const nextBtn = document.getElementById('btn-next');
+  const isLast = currentQ === questions.length - 1 && currentStmt === q.stmts.length - 1;
+  nextBtn.textContent = isLast ? 'Xem kết quả →' : 'Tiếp theo →';
+
+  updateScore();
+  updateProgress();
+}
+
+function answer(userSaidTrue) {
+  const key = getKey(currentQ, currentStmt);
+  if (key in userAnswers) return;
+
+  userAnswers[key] = userSaidTrue;
+  const correct = questions[currentQ].stmts[currentStmt].answer;
+  if (userSaidTrue === correct) totalCorrect++;
+  else totalWrong++;
+
+  render();
+}
+
+function nextItem() {
+  const q = questions[currentQ];
+  if (currentStmt < q.stmts.length - 1) {
+    currentStmt++;
+    render();
+  } else if (currentQ < questions.length - 1) {
+    currentQ++;
+    currentStmt = 0;
+    render();
+  } else {
+    showResults();
+  }
+}
+
+function prevItem() {
+  if (currentStmt > 0) { currentStmt--; render(); }
+  else if (currentQ > 0) { currentQ--; currentStmt = questions[currentQ].stmts.length - 1; render(); }
+}
+
+function updateScore() {
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById('sc-correct').textContent = totalCorrect;
+  document.getElementById('sc-wrong').textContent = totalWrong;
+  document.getElementById('sc-remain').textContent = TOTAL - answered;
+  document.getElementById('sc-pct').textContent = answered > 0 ? Math.round(totalCorrect / answered * 100) + '%' : '0%';
+}
+
+function updateProgress() {
+  const answered = Object.keys(userAnswers).length;
+  document.getElementById('progress-fill').style.width = (answered / TOTAL * 100) + '%';
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('results-screen').style.display = 'block';
+
+  const pct = Math.round(totalCorrect / TOTAL * 100);
+  document.getElementById('res-score').innerHTML = `${totalCorrect}<span class="score-denom">/${TOTAL}</span>`;
+  document.getElementById('res-correct').textContent = totalCorrect;
+  document.getElementById('res-wrong').textContent = totalWrong;
+  document.getElementById('res-pct').textContent = pct + '%';
+
+  let grade, sub;
+  if (pct >= 90) { grade = '🏅 Xuất sắc!'; sub = 'Em nắm vững kiến thức lịch sử rất tốt!'; }
+  else if (pct >= 75) { grade = '✨ Giỏi!'; sub = 'Kết quả tốt, tiếp tục ôn luyện nhé!'; }
+  else if (pct >= 60) { grade = '👍 Khá'; sub = 'Cần ôn thêm một số phần chưa chắc.'; }
+  else if (pct >= 40) { grade = '📚 Trung bình'; sub = 'Hãy đọc lại đoạn tư liệu và thử lại!'; }
+  else { grade = '💪 Cần cố gắng'; sub = 'Ôn kỹ hơn và thử lại nhé!'; }
+
+  document.getElementById('res-grade').textContent = grade;
+  document.getElementById('res-sub').textContent = sub;
+
+  // Review list
+  const list = document.getElementById('review-list');
+  list.innerHTML = '';
+  questions.forEach((q, qi) => {
+    q.stmts.forEach((s, si) => {
+      const key = getKey(qi, si);
+      const userAns = userAnswers[key];
+      const isCorrect = userAns === s.answer;
+      const div = document.createElement('div');
+      div.className = 'review-item';
+      div.innerHTML = `
+        <span class="review-q">${q.q}/${s.label}</span>
+        <span class="review-stmt">${s.text.substring(0, 70)}...</span>
+        <span class="review-icon">${isCorrect ? '✅' : '❌'}</span>
+      `;
+      list.appendChild(div);
+    });
+  });
+}
+
+function restart() {
+  currentQ = 0;
+  currentStmt = 0;
+  userAnswers = {};
+  totalCorrect = 0;
+  totalWrong = 0;
+  document.getElementById('quiz-screen').style.display = 'block';
+  document.getElementById('results-screen').style.display = 'none';
+  render();
+}
+
+// Init
+render();
+</script>
+</body>
+</html>
